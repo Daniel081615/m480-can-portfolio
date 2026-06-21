@@ -1,0 +1,59 @@
+<svg viewBox="0 0 680 600" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" role="img">
+<title>智慧周邊與啞元件的分類判斷圖</title>
+<desc>用一個問題把外接元件分成兩類：有數位介面與暫存器的智慧周邊需要寫驅動；沒有暫存器的啞元件韌體幾乎不用碰。CAN transceiver 屬於啞元件。</desc>
+<rect x="0" y="0" width="680" height="600" fill="#ffffff"/>
+<text x="340" y="30" text-anchor="middle" font-size="18" font-weight="500" fill="#1a1a1a">拿到一個外接元件，韌體到底要不要寫驅動？</text>
+
+<rect x="160" y="52" width="360" height="60" rx="12" fill="#F1EFE8" stroke="#B4B2A9"/>
+<text x="340" y="78" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">它有沒有數位介面（I2C/SPI…）</text>
+<text x="340" y="98" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">＋ 暫存器 / 指令集？</text>
+
+<path d="M260 112 L160 150" stroke="#888780" stroke-width="1.5" fill="none"/>
+<path d="M420 112 L520 150" stroke="#888780" stroke-width="1.5" fill="none"/>
+<text x="190" y="138" text-anchor="middle" font-size="13" font-weight="500" fill="#1D9E75">有 → 智慧周邊</text>
+<text x="492" y="138" text-anchor="middle" font-size="13" font-weight="500" fill="#BA7517">沒有 → 啞元件</text>
+
+<rect x="20" y="152" width="310" height="420" rx="12" fill="#E6F1FB" stroke="#85B7EB"/>
+<text x="175" y="180" text-anchor="middle" font-size="16" font-weight="500" fill="#0C447C">智慧周邊（要寫驅動）</text>
+<rect x="38" y="196" width="274" height="92" rx="8" fill="#FFFFFF" stroke="#B5D4F4"/>
+<text x="52" y="218" font-size="12.5" font-weight="500" fill="#185FA5">特徵</text>
+<text x="52" y="238" font-size="12.5" fill="#0C447C">· 有數位介面：I2C / SPI / 並列</text>
+<text x="52" y="257" font-size="12.5" fill="#0C447C">· 有位址、暫存器、command table</text>
+<text x="52" y="276" font-size="12.5" fill="#0C447C">· 收到指令才動作</text>
+<rect x="38" y="298" width="274" height="70" rx="8" fill="#FFFFFF" stroke="#B5D4F4"/>
+<text x="52" y="320" font-size="12.5" font-weight="500" fill="#185FA5">韌體要做什麼</text>
+<text x="52" y="340" font-size="12.5" fill="#0C447C">寫初始化序列、下指令、傳資料</text>
+<text x="52" y="358" font-size="12.5" fill="#0C447C">→ 要照 datasheet 寫一支 driver</text>
+<text x="52" y="394" font-size="12.5" font-weight="500" fill="#185FA5">例子</text>
+<rect x="38" y="404" width="274" height="28" rx="6" fill="#FFFFFF" stroke="#B5D4F4"/>
+<text x="52" y="423" font-size="12" fill="#0C447C">LCD 模組（ST7789 / SSD1306）</text>
+<rect x="38" y="438" width="274" height="28" rx="6" fill="#FFFFFF" stroke="#B5D4F4"/>
+<text x="52" y="457" font-size="12" fill="#0C447C">IMU / 感測器（MPU6050、I2C ADC）</text>
+<rect x="38" y="472" width="274" height="28" rx="6" fill="#FFFFFF" stroke="#B5D4F4"/>
+<text x="52" y="491" font-size="12" fill="#0C447C">SPI Flash、EEPROM、RTC 模組</text>
+<text x="175" y="528" text-anchor="middle" font-size="12.5" font-weight="500" fill="#0C447C">類比：會聽指令的機器人</text>
+<text x="175" y="550" text-anchor="middle" font-size="12" fill="#185FA5">你「對話」的對象就是它本身</text>
+
+<rect x="350" y="152" width="310" height="420" rx="12" fill="#FAEEDA" stroke="#FAC775"/>
+<text x="505" y="180" text-anchor="middle" font-size="16" font-weight="500" fill="#854F0B">啞元件（幾乎不用寫）</text>
+<rect x="368" y="196" width="274" height="92" rx="8" fill="#FFFFFF" stroke="#FAC775"/>
+<text x="382" y="218" font-size="12.5" font-weight="500" fill="#BA7517">特徵</text>
+<text x="382" y="238" font-size="12.5" fill="#854F0B">· 沒有數位介面</text>
+<text x="382" y="257" font-size="12.5" fill="#854F0B">· 沒有暫存器、沒有指令集</text>
+<text x="382" y="276" font-size="12.5" fill="#854F0B">· 通電就自動工作</text>
+<rect x="368" y="298" width="274" height="70" rx="8" fill="#FFFFFF" stroke="#FAC775"/>
+<text x="382" y="320" font-size="12.5" font-weight="500" fill="#BA7517">韌體要做什麼</text>
+<text x="382" y="340" font-size="12.5" fill="#854F0B">幾乎不用碰，頂多一根 GPIO</text>
+<text x="382" y="358" font-size="12.5" fill="#854F0B">拉待機腳 → 不需要 driver</text>
+<text x="382" y="394" font-size="12.5" font-weight="500" fill="#BA7517">例子</text>
+<rect x="368" y="404" width="274" height="28" rx="6" fill="#FFFFFF" stroke="#FAC775"/>
+<text x="382" y="423" font-size="12" fill="#854F0B">CAN transceiver（SN65HVD230）★</text>
+<rect x="368" y="438" width="274" height="28" rx="6" fill="#FFFFFF" stroke="#FAC775"/>
+<text x="382" y="457" font-size="12" fill="#854F0B">RS232 電平轉換（MAX232）</text>
+<rect x="368" y="472" width="274" height="28" rx="6" fill="#FFFFFF" stroke="#FAC775"/>
+<text x="382" y="491" font-size="12" fill="#854F0B">邏輯緩衝器、ESD 保護 IC</text>
+<text x="505" y="528" text-anchor="middle" font-size="12.5" font-weight="500" fill="#854F0B">類比：麥克風 / 翻譯機</text>
+<text x="505" y="550" text-anchor="middle" font-size="12" fill="#BA7517">智慧都在 MCU 內的 controller</text>
+
+<text x="340" y="586" text-anchor="middle" font-size="12.5" fill="#5F5E5A">CAN：你的程式設定的是 MCU 內的 controller，transceiver 只是它後面的啞巴翻譯機</text>
+</svg>

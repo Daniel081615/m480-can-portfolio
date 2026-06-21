@@ -1,0 +1,64 @@
+<svg viewBox="0 0 680 560" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" role="img">
+<title>OSI 七層與韌體分層的對照</title>
+<desc>OSI 七層與 App→Protocol→Middleware→HAL/OSAL→Driver→BSP 韌體分層是同一種「按關注點切責任、依賴單向向下、各層可替換」的思想。右欄是 CAN 的具體對應，越下層越接近硬體。</desc>
+<rect x="0" y="0" width="680" height="560" fill="#ffffff"/>
+
+<text x="340" y="30" text-anchor="middle" font-size="18" font-weight="500" fill="#1a1a1a">OSI 七層 ↔ 韌體分層：同一個分層思想</text>
+<text x="340" y="54" text-anchor="middle" font-size="12.5" fill="#5F5E5A">共同精神：每層只管一個關注點 · 依賴單向向下 · 信任下層 · 各層可替換</text>
+<text x="340" y="74" text-anchor="middle" font-size="11.5" fill="#888780">顏色越深 = 越接近硬體（抽象越低）</text>
+
+<!-- 欄標題 -->
+<text x="135" y="98" text-anchor="middle" font-size="12.5" font-weight="500" fill="#444441">韌體分層</text>
+<text x="292" y="98" text-anchor="middle" font-size="12.5" font-weight="500" fill="#444441">對應 OSI</text>
+<text x="384" y="98" font-size="12.5" font-weight="500" fill="#444441">CAN 的具體對應</text>
+
+<!-- 左側：依賴方向箭頭 -->
+<line x1="34" y1="106" x2="34" y2="470" stroke="#888780" stroke-width="1.5"/>
+<polygon points="34,478 29,468 39,468" fill="#888780"/>
+<text x="20" y="300" font-size="11.5" fill="#888780" transform="rotate(-90 20 300)" text-anchor="middle">抽象 高 → 低　依賴單向向下</text>
+
+<!-- Row 1：App（最淺） -->
+<rect x="50" y="104" width="612" height="56" rx="8" fill="#E6F1FB" stroke="#B5D4F4"/>
+<text x="135" y="128" text-anchor="middle" font-size="13.5" font-weight="500" fill="#0C447C">App</text>
+<text x="135" y="147" text-anchor="middle" font-size="11" fill="#185FA5">業務決策</text>
+<text x="292" y="136" text-anchor="middle" font-size="12" fill="#0C447C">應用層（7）</text>
+<text x="384" y="136" font-size="11.5" fill="#0C447C">收到車速要做什麼動作、狀態機決策</text>
+
+<!-- Row 2：Protocol -->
+<rect x="50" y="166" width="612" height="56" rx="8" fill="#B5D4F4" stroke="#85B7EB"/>
+<text x="135" y="190" text-anchor="middle" font-size="13.5" font-weight="500" fill="#0C447C">Protocol</text>
+<text x="135" y="209" text-anchor="middle" font-size="11" fill="#185FA5">封包解析</text>
+<text x="292" y="198" text-anchor="middle" font-size="12" fill="#0C447C">應用/傳輸（7/4）</text>
+<text x="384" y="198" font-size="11.5" fill="#0C447C">can_signal_codec 的 pack/unpack、UDS、ISO-TP</text>
+
+<!-- Row 3：Middleware -->
+<rect x="50" y="228" width="612" height="56" rx="8" fill="#85B7EB" stroke="#378ADD"/>
+<text x="135" y="252" text-anchor="middle" font-size="13.5" font-weight="500" fill="#0C447C">Middleware</text>
+<text x="135" y="271" text-anchor="middle" font-size="11" fill="#0C447C">通用邏輯</text>
+<text x="292" y="260" text-anchor="middle" font-size="12" fill="#0C447C">（跨層工具）</text>
+<text x="384" y="260" font-size="11.5" fill="#0C447C">硬體無關的共用邏輯（緩衝、濾波、佇列）</text>
+
+<!-- Row 4：HAL/OSAL（轉深） -->
+<rect x="50" y="290" width="612" height="56" rx="8" fill="#378ADD" stroke="#185FA5"/>
+<text x="135" y="314" text-anchor="middle" font-size="13.5" font-weight="500" fill="#FFFFFF">HAL / OSAL</text>
+<text x="135" y="333" text-anchor="middle" font-size="11" fill="#E6F1FB">抽象介面</text>
+<text x="292" y="322" text-anchor="middle" font-size="12" fill="#FFFFFF">（抽象介面）</text>
+<text x="384" y="322" font-size="11.5" fill="#E6F1FB">可攜 API：HAL_CanSend()，不綁定哪顆 MCU</text>
+
+<!-- Row 5：Driver -->
+<rect x="50" y="352" width="612" height="56" rx="8" fill="#185FA5" stroke="#0C447C"/>
+<text x="135" y="376" text-anchor="middle" font-size="13.5" font-weight="500" fill="#FFFFFF">Driver</text>
+<text x="135" y="395" text-anchor="middle" font-size="11" fill="#B5D4F4">操作暫存器</text>
+<text x="292" y="384" text-anchor="middle" font-size="12" fill="#FFFFFF">資料鏈結層（2）</text>
+<text x="384" y="384" font-size="11.5" fill="#E6F1FB">CAN_Transmit、Message Object、CRC / ACK / 仲裁</text>
+
+<!-- Row 6：BSP（最深） -->
+<rect x="50" y="414" width="612" height="56" rx="8" fill="#0C447C" stroke="#042C53"/>
+<text x="135" y="438" text-anchor="middle" font-size="13.5" font-weight="500" fill="#FFFFFF">BSP</text>
+<text x="135" y="457" text-anchor="middle" font-size="11" fill="#85B7EB">腳位 / 時脈</text>
+<text x="292" y="446" text-anchor="middle" font-size="12" fill="#FFFFFF">實體層（1）</text>
+<text x="384" y="446" font-size="11.5" fill="#B5D4F4">腳位/時脈 + transceiver + CAN_H/L 差動電壓</text>
+
+<text x="340" y="500" text-anchor="middle" font-size="12" fill="#5F5E5A">換 MCU 只動 BSP/Driver，App 不變 ≈ 換 Wi-Fi→有線，瀏覽器不變</text>
+<text x="340" y="520" text-anchor="middle" font-size="11.5" fill="#888780">CAN 情境單純，只用到最底兩層（實體＋資料鏈結）；要傳 &gt;8 byte 才往上疊 ISO-TP / UDS</text>
+</svg>

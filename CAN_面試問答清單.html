@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAN 面試問答清單</title>
+<style>
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body {
+  max-width: 860px; margin: 0 auto; padding: 32px 20px 80px;
+  font-family: -apple-system, "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+  line-height: 1.75; color: #1f2328; background: #ffffff;
+  font-size: 16px;
+}
+h1 { font-size: 28px; border-bottom: 2px solid #185FA5; padding-bottom: 12px; }
+h2 { font-size: 21px; margin-top: 36px; color: #0C447C;
+     border-left: 4px solid #185FA5; padding-left: 12px; }
+h3 { font-size: 17px; margin-top: 26px; background: #F1F5FB;
+     padding: 8px 12px; border-radius: 6px; }
+p { margin: 10px 0; }
+ul, ol { margin: 8px 0 8px 4px; padding-left: 24px; }
+li { margin: 4px 0; }
+code { background: #eef1f6; padding: 1px 6px; border-radius: 4px;
+       font-family: "Cascadia Code", Consolas, monospace; font-size: 0.9em; }
+pre { background: #0C2233; color: #e6edf3; padding: 16px; border-radius: 8px;
+      overflow-x: auto; line-height: 1.5; }
+pre code { background: none; color: inherit; padding: 0; }
+blockquote { margin: 12px 0; padding: 10px 16px; background: #FAF6EC;
+             border-left: 4px solid #EF9F27; border-radius: 0 6px 6px 0; color: #5a4a2a; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+th, td { border: 1px solid #d6dbe2; padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: #E6F1FB; color: #0C447C; }
+tr:nth-child(even) td { background: #fafbfd; }
+hr { border: none; border-top: 1px solid #e2e6ea; margin: 28px 0; }
+.stars { font-size: 13px; vertical-align: middle; margin-left: 6px;
+         padding: 1px 7px; border-radius: 10px; font-weight: 600; }
+.stars.s1 { background: #E6F1FB; color: #185FA5; }
+.stars.s2 { background: #FAEEDA; color: #BA7517; }
+.stars.s3 { background: #FBE4E4; color: #C0392B; }
+@media (prefers-color-scheme: dark) {
+  body { background: #0d1117; color: #c9d1d9; }
+  h3 { background: #161b22; }
+  th { background: #15314f; color: #cfe2f7; }
+  td, th { border-color: #30363d; }
+  tr:nth-child(even) td { background: #11161d; }
+  code { background: #21262d; }
+  blockquote { background: #1c1a12; color: #d8c89a; }
+  hr { border-top-color: #30363d; }
+}
+</style>
+</head>
+<body>
+<h1>CAN 面試問答清單</h1>
+<blockquote>對應職缺：車用嵌入式軟體工程師（C / MCU / CAN）<br>用法：先遮住答案自己講一遍，講不順的標記起來。★ 越多越常考。<br>每題的「一句話版」是你緊張時至少要講出來的核心；「完整版」是有時間時的展開。</blockquote>
+<hr>
+<h2>速查：必懂縮寫對照表</h2>
+<table>
+<thead><tr>
+<th>縮寫</th>
+<th>全名</th>
+<th>是什麼</th>
+<th>範圍 / 重點</th>
+</tr></thead><tbody>
+<tr><td><strong>STD</strong></td><td>Standard ID</td><td>11-bit 訊息 ID</td><td><code>0x000~0x7FF</code>（最大 2047）</td></tr>
+<tr><td><strong>EXT</strong></td><td>Extended ID</td><td>29-bit 訊息 ID</td><td><code>0x0~0x1FFFFFFF</code>；用 IDE bit 與 STD 區分</td></tr>
+<tr><td><strong>DLC</strong></td><td>Data Length Code</td><td>這筆帶幾個 byte</td><td>傳統 CAN 0~8；CAN-FD 可到 64</td></tr>
+<tr><td><strong>ID</strong></td><td>Identifier</td><td>訊息身分證</td><td>不是位址，標示資料種類＋優先權（小者優先）</td></tr>
+<tr><td><strong>TEC / REC</strong></td><td>Tx / Rx Error Counter</td><td>送/收錯計數</td><td>TEC≥256→Bus-Off；REC 上限 127</td></tr>
+<tr><td><strong>DBC</strong></td><td>—</td><td>CAN 訊號定義檔</td><td>描述某 ID 的某幾 bit 代表什麼訊號</td></tr>
+<tr><td><strong>ISO-TP</strong></td><td>ISO 15765-2</td><td>CAN 分段傳輸</td><td>讓 &gt;8 byte 的 UDS 訊息能拆/組</td></tr>
+</tbody></table>
+<blockquote>一筆訊息長相：<code>IdType=STD, Id=0x7FF, DLC=2, Data=[07,FF]</code><br>= 一筆標準 11-bit 訊息，ID 0x7FF，帶 2 個 byte，內容 07 FF。</blockquote>
+<hr>
+<h2>一、CAN 基礎觀念</h2>
+<h3>Q1. 什麼是 CAN？為什麼車上要用它？ <span class="stars s2">★★</span></h3>
+<p><strong>一句話版</strong>：CAN 是一種多主機(multi-master)、差動訊號、廣播式的串列匯流排,專為車內 ECU 之間可靠通訊設計。</p>
+<p><strong>完整版</strong>：</p>
+<ul>
+<li><strong>多主機 + 廣播</strong>：bus 上每個節點都能主動發送,訊息沒有目的位址,而是用 <strong>ID</strong> 標示「這是什麼資料」,所有節點都收得到,各自決定要不要理會。</li>
+<li><strong>差動訊號(CAN_H / CAN_L)</strong>：抗雜訊強,適合車內高干擾環境。</li>
+<li><strong>省線</strong>：整車所有 ECU 共用兩條線,取代傳統一對一拉線,大幅減少線束重量。</li>
+<li><strong>內建錯誤偵測與容錯</strong>:有 CRC、ACK、錯誤計數與 Bus-Off 機制,壞節點會自動退出,不拖垮整條 bus。</li>
+</ul>
+<h3>Q2. CAN 是 OSI 七層的哪一層？ <span class="stars s1">★</span></h3>
+<p><strong>答</strong>:CAN 本身定義的是 <strong>實體層(部分)+ 資料鏈結層</strong>。上面的應用層協定(如 <strong>UDS、XCP、CANopen、J1939</strong>)是另外疊上去的。這也是為什麼面試會把 CAN 和 UDS/XCP 分開問——它們不是同一層的東西。</p>
+<h3>Q3. CAN 的 bus 為什麼兩端要接 120Ω 終端電阻？ <span class="stars s2">★★</span></h3>
+<p><strong>一句話版</strong>:為了阻抗匹配,吸收訊號反射。</p>
+<p><strong>完整版</strong>:CAN 線是傳輸線,特性阻抗約 120Ω。兩端各接一顆 120Ω(並聯後等效 60Ω)讓訊號能量在末端被吸收,不會反射回來干擾後續位元。<strong>少接或漏接</strong> → 反射 → 取樣錯誤 → 大量 bit/form error → 很可能直接把節點打到 <strong>Bus-Off</strong>。這是新手最常踩、面試也最愛問的硬體題。</p>
+<hr>
+<h2>二、CAN Frame(訊框)結構</h2>
+<h3>Q4. 標準 frame(STD)和延伸 frame(EXT)差在哪？ <span class="stars s2">★★</span></h3>
+<p><strong>答</strong>:</p>
+<ul>
+<li><strong>STD</strong>:11-bit ID,最大 <code>0x7FF</code>。</li>
+<li><strong>EXT</strong>:29-bit ID,最大 <code>0x1FFFFFFF</code>。</li>
+<li>用 frame 裡的 <strong>IDE bit</strong> 區分。兩種可以同時存在於同一條 bus。</li>
+<li>對應到 code:<code>STR_CANMSG_T.IdType</code> 填 <code>CAN_STD_ID</code> 或 <code>CAN_EXT_ID</code>。</li>
+</ul>
+<h3>Q5. 一個傳統 CAN frame 最多帶幾 byte 資料? <span class="stars s2">★★</span></h3>
+<p><strong>答</strong>:<strong>最多 8 bytes</strong>,由 <strong>DLC(Data Length Code)</strong> 欄位指定 0~8。</p>
+<ul>
+<li>補一刀加分:<strong>CAN-FD</strong> 把 payload 拉到 <strong>最多 64 bytes</strong>,而且資料段可以用更高速率傳。</li>
+</ul>
+<h3>Q6. Data frame 和 Remote frame 差在哪? <span class="stars s1">★</span></h3>
+<p><strong>答</strong>:</p>
+<ul>
+<li><strong>Data frame</strong>:實際帶資料的訊框(平常用這個)。</li>
+<li><strong>Remote frame(RTR)</strong>:不帶資料,用來「請求」某個 ID 的節點回傳資料。現代設計大多改用週期性廣播,RTR 已較少用。</li>
+<li>code 對應:<code>STR_CANMSG_T.FrameType</code> = <code>CAN_DATA_FRAME</code> / <code>CAN_REMOTE_FRAME</code>。</li>
+</ul>
+<h3>Q7. CAN frame 大致有哪些欄位? <span class="stars s1">★</span></h3>
+<p><strong>答</strong>(由前到後):SOF → Arbitration → Control → Data → <strong>CRC</strong> → <strong>ACK</strong> → EOF。</p>
+<p>每個欄位的意思:</p>
+<ul>
+<li><strong>SOF</strong>(Start of Frame):起始位元,1 個顯性(0),標示一筆 frame 開始。</li>
+<li><strong>Arbitration</strong>(仲裁段):放 <strong>ID + RTR</strong>。多節點同時送時就在這段逐位元比 ID 決定誰先送(見 Q8)。<strong>RTR</strong>:0=資料框、1=遙控框。</li>
+<li><strong>Control</strong>(控制段):放 <strong>IDE + DLC</strong>。<strong>IDE</strong>(Identifier Extension,1 個 bit):0=標準 11-bit、1=延伸 29-bit;<strong>DLC</strong>(Data Length Code):資料幾個 byte(0~8)。</li>
+<li><strong>Data</strong>:0~8 byte 資料。</li>
+<li><strong>CRC</strong>:收方用來驗錯的檢查碼。</li>
+<li><strong>ACK</strong>:收方確認「我有收到」。</li>
+<li><strong>EOF</strong>(End of Frame):結束標記,<strong>7 個連續隱性位元(1)</strong>,故意違反 bit stuffing 規則當作結束旗標。</li>
+<li>重點記:<strong>有 CRC(收方驗錯)和 ACK(收方確認收到)</strong>,這是 CAN 可靠性的來源。</li>
+</ul>
+<hr>
+<h2>三、仲裁機制(Arbitration)</h2>
+<h3>Q8. 兩個節點同時發送會不會撞在一起? CAN 怎麼解決? <span class="stars s3">★★★</span></h3>
+<p><strong>一句話版</strong>:用 <strong>ID 做非破壞性位元仲裁</strong>,ID 數值小的(優先權高)贏,輸的自動退讓且資料不會毀損。</p>
+<p><strong>完整版</strong>:</p>
+<ul>
+<li>bus 有「顯性 dominant(邏輯 0)」和「隱性 recessive(邏輯 1)」,<strong>顯性會蓋過隱性</strong>(像 wired-AND)。</li>
+<li>多個節點同時送,逐位元比較 ID:某個節點送隱性(1)卻在 bus 上讀到顯性(0),就知道自己輸了,<strong>立刻停止發送、轉為接收</strong>。</li>
+<li>贏的節點完全不受影響,繼續把整個 frame 送完——所以叫 <strong>非破壞性(non-destructive)仲裁</strong>,沒有碰撞重傳的浪費。</li>
+<li><strong>結論:ID 數字越小,優先權越高。</strong> 安全攸關的訊息(如煞車)會給小 ID。</li>
+</ul>
+<hr>
+<h2>四、Bit Timing(位元時序)★ 進階但很加分</h2>
+<h3>Q9. CAN 的 baud rate 是怎麼設出來的? <span class="stars s2">★★</span></h3>
+<p><strong>一句話版</strong>:一個 bit time 被切成數個 <strong>Time Quantum(Tq)</strong>,分成 SYNC / PROP / PHASE1 / PHASE2 幾段,<strong>取樣點(sample point)</strong> 落在 PHASE1 結束處。</p>
+<p><strong>完整版</strong>:</p>
+<ul>
+<li>每個 bit 分成幾段:<strong>SYNC_SEG(同步)→ PROP_SEG(傳播延遲補償)→ PHASE_SEG1 → 取樣點 → PHASE_SEG2</strong>。</li>
+<li>baud rate = CAN 時脈 ÷ 預除頻(BRP)÷ (一個 bit 的總 Tq 數)。</li>
+<li>driver 的 <code>CAN_Open(CAN, 500000, mode)</code> 內部就是在算 BRP、TSEG1、TSEG2 這些。</li>
+<li><strong>取樣點建議落在 75%~87.5%</strong> 之間;車用常見 500k @ 87.5%。</li>
+<li><strong>SJW(Sync Jump Width)</strong>:容許因為節點間時脈誤差做的重新同步幅度。</li>
+<li><strong>面試重點</strong>:bus 上所有節點 <strong>baud rate 和取樣點要一致</strong>,否則通訊失敗。這也是兩塊板對接收不到時,第一個要懷疑的設定。</li>
+</ul>
+<hr>
+<h2>五、錯誤處理與 Bus-Off ★★★(車用最愛問)</h2>
+<h3>Q10. CAN 的錯誤狀態機有哪幾種? <span class="stars s3">★★★</span></h3>
+<p><strong>答</strong>:每個節點維護兩個計數器 <strong>TEC(送錯)</strong> 和 <strong>REC(收錯)</strong>,依計數值在三個狀態間轉換:</p>
+<table>
+<thead><tr>
+<th>狀態</th>
+<th>條件</th>
+<th>行為</th>
+</tr></thead><tbody>
+<tr><td><strong>Error-Active</strong>(正常)</td><td>TEC 且 REC &lt; 128</td><td>正常收發,偵測到錯會發「主動錯誤旗標」</td></tr>
+<tr><td><strong>Error-Passive</strong></td><td>TEC 或 REC ≥ 128</td><td>還能通訊,但只能發「被動錯誤旗標」,較不干擾 bus</td></tr>
+<tr><td><strong>Bus-Off</strong></td><td>TEC ≥ 256</td><td><strong>強制下線</strong>,不能再收發</td></tr>
+</tbody></table>
+<p>中間還有個 <strong>Error-Warning(≥96)</strong>:只是硬體發中斷提醒「錯誤變多了」,狀態仍是 Active。</p>
+<blockquote>對應 code:<code>CAN0_IRQHandler</code> 裡的 <code>EWARN_Msk</code> 和 <code>BOFF_Msk</code>。</blockquote>
+<p><strong>這套計數與門檻是「硬體」做的還是「韌體」做的?(常被追問)</strong> ★★</p>
+<ul>
+<li><strong>全部由 CAN 控制器硬體自動維護,韌體不能改門檻。</strong> 96/128/256 是 CAN 協定(ISO 11898-1 / Bosch CAN spec)寫死的,M480 的 CAN 是 Bosch <strong>C_CAN</strong> 相容模組,照規格實作。</li>
+<li>韌體只能<strong>讀</strong>,讀這兩個暫存器:</li>
+<li><strong><code>CAN_ERR</code></strong>:<code>[7:0] TEC</code>(送錯計數,可到 255)、<code>[14:8] REC</code>(收錯計數,<strong>規格上限 127</strong>)、<code>[15] RP</code> 收方已達 passive。</li>
+<li><strong><code>CAN_STATUS</code></strong>:<code>[5] EPass</code>、<code>[6] EWarn</code>、<code>[7] BOff</code>,<strong>皆為唯讀(Read Only)</strong>。</li>
+<li><strong>關鍵差異:只有 TEC≥256 會 Bus-Off,REC 不會。</strong> REC 上限 127 只到 Error-Passive。理由——收方的錯不該把自己踢下線,但送方持續送失敗就該退出。</li>
+<li>TEC/REC 的增減量:<strong>送錯 +8 / 送對 −1;收錯 +1 / 收對 −1</strong>——錯誤加得快、復原減得慢,是刻意設計。</li>
+<li>硬體偵測到 BOff/EWarn 狀態改變會<strong>自動發中斷</strong>(<code>CAN_CON</code> 的 SIE 致能位),這就是 IRQHandler 收到 EWARN/BOFF 的來源。韌體是被動接收方。</li>
+</ul>
+<h3>Q11. 什麼是 Bus-Off? 怎麼恢復? <span class="stars s3">★★★</span></h3>
+<p><strong>一句話版</strong>:節點送錯太多(TEC≥256)被硬體強制下線;恢復方式是<strong>重新進入再退出 init 模式</strong>,讓硬體重新同步並把錯誤計數歸零。</p>
+<p><strong>完整版</strong>:</p>
+<ul>
+<li>觸發:持續送失敗(常見原因:<strong>沒接終端電阻、bus 短路、只有一個節點沒人 ACK、baud rate 設錯</strong>)。</li>
+<li>恢復:Nuvoton 的做法(看 IRQHandler):</li>
+</ul>
+<ol>
+<li>設 <code>INIT | CCE</code> 進入設定模式</li>
+<li>清掉 <code>INIT | CCE</code> 退出</li>
+<li><code>while(CON &amp; INIT)</code> 等硬體完成</li>
+</ol>
+<ul>
+<li>規格上,硬體恢復前要在 bus 上偵測到 <strong>128 次連續 11 個隱性位元</strong>(代表 bus 空閒)才會真正回到 Error-Active。</li>
+<li><strong>面試加分</strong>:可以講「自動恢復 vs 手動恢復」的取捨——車用安全考量有時故意不自動恢復,改由上層決策。</li>
+</ul>
+<h3>Q12. 你只接一個 CAN 節點、自己送資料,會發生什麼? <span class="stars s2">★★</span></h3>
+<p><strong>答</strong>:<strong>會 Bus-Off</strong>。因為 CAN frame 需要<strong>至少一個別的節點回 ACK</strong>,只有一個節點時沒人 ACK → 送方視為錯誤 → TEC 一直加 → 最後 Bus-Off。這就是為什麼 sample 要 CAN0 + CAN1 兩個一起跑(或兩塊板)。<strong>這題超愛考,因為很多人實機第一次就踩。</strong></p>
+<h3>Q13. CAN 有哪幾種錯誤偵測機制? <span class="stars s1">★</span></h3>
+<p><strong>答</strong>:五種——<strong>Bit error、Stuff error、CRC error、Form error、ACK error</strong>。</p>
+<ul>
+<li><strong>Stuff error</strong>:CAN 規定連續 5 個相同位元後要插入一個相反位元(bit stuffing),用來維持同步;違反就是 stuff error。</li>
+</ul>
+<hr>
+<h2>六、Message Object / 過濾(對應 Normal mode) <span class="stars s2">★★</span></h2>
+<h3>Q14. Nuvoton CAN 的 Message Object 是什麼? Basic mode 和 Normal mode 差在哪? <span class="stars s3">★★★</span></h3>
+<p><strong>一句話版</strong>:Normal mode 有 32 個 Message Object,每個可獨立設定要收/送哪個 ID,<strong>硬體幫你過濾</strong>;Basic mode 沒有 Message RAM,直接收發、不過濾。</p>
+<p><strong>完整版</strong>:</p>
+<ul>
+<li><strong>Normal mode</strong>:</li>
+<li>32 個 Object,設定 <code>CAN_SetRxMsg(CAN, MSG(5), CAN_EXT_ID, 0x12345)</code> 就讓 Object 5 專收 0x12345。</li>
+<li>bus 上其他 ID 的訊息<strong>硬體直接丟掉,不打擾 CPU</strong> → 省效能、不漏接。</li>
+<li>這是<strong>車用 ECU 的標準用法</strong>:一台 ECU 只關心幾十個 ID,硬體過濾掉其餘上千個。</li>
+<li><strong>Basic mode</strong>:沒有 Object RAM,軟體要自己判斷收到的是不是想要的 → CPU 負擔大、容易漏。當對照組理解就好。</li>
+<li><strong>加分講法</strong>:真實晶片過濾還有 <strong>mask(遮罩)</strong>,可以設「ID 的某幾個 bit 不比較」,一個 Object 收一群 ID。</li>
+</ul>
+<p><strong>Message RAM 是什麼?</strong> 控制器內一塊專用 RAM,存那 32 個 Message Object。每個 Object = <code>ID + Mask + Control(DLC/方向/EOB) + Data[8]</code>。CPU 不直接讀寫它,要透過 <strong>IF(Interface)暫存器</strong>當窗口搬資料。Basic mode 就是「繞過 Message RAM、直接用 IF1/IF2 當收發 buffer」。</p>
+<p><strong>多 mailbox 為什麼有 FIFO?</strong> 一格只能裝一封,burst 來會被蓋掉(MsgLst)。把多格串成 FIFO(用每格的 <strong>EOB</strong> 位標記區塊),硬體依序填、CPU 依序讀 → 先進先出,<strong>多了 N 格緩衝深度,撐住突發</strong>。這就是 <code>can_rx_buffer</code> 軟體環形佇列的硬體版(在 bus↔CPU 這層做緩衝)。</p>
+<p><strong>CAN 的四種模式(M480 / C_CAN)</strong> ★★</p>
+<ul>
+<li><strong>Normal</strong>:用 32 個 Message Object,硬體過濾,真實 ECU 用這個。</li>
+<li><strong>Basic</strong>:測試模式,繞過 Message RAM、直接 IF 收發、不過濾,只適合學習。</li>
+<li><strong>Loopback(LBACK)</strong>:TX 內部接回 RX,訊號不出 bus,硬體自己給 ACK → <strong>單板就能自測、不會 Bus-Off</strong>(沒第二塊板時超好用)。</li>
+<li><strong>Silent / Listen-only</strong>:<strong>只收不送</strong>(連 ACK 顯性位都不發),完全不干擾 bus → <strong>CAN 分析儀(CANalyzer/PCAN listen-only)被動監聽</strong>就是用這個。</li>
+<li>前兩個由 <code>CAN_Open()</code> 的 mode 參數選;後兩個在 TEST 暫存器(<code>CAN_EnterTestMode</code>)。</li>
+</ul>
+<p><strong>mask 實際怎麼用(M480 BSP)</strong> ★★</p>
+<ul>
+<li>把 <code>CAN_SetRxMsg()</code> 換成 <strong><code>CAN_SetRxMsgAndMsk()</code></strong> 即可,收訊流程完全不變;它會自動開啟 <code>UMASK</code> 位讓硬體拿 mask 過濾。</li>
+<li>mask 位元語意:<strong>bit=1 → 要比對(必須相等)、bit=0 → 不管(don&#x27;t care)</strong>。</li>
+<li>例:用一個信箱收 <code>0x200~0x20F</code>(低 4 位變動):</li>
+</ul>
+<pre><code>  CAN_SetRxMsgAndMsk(CAN0, MSG(5), CAN_STD_ID, 0x200, CAN_STD_ID_MASK(0x7F0));
+  //  mask 0x7F0 = 111 1111 0000：高 7 位比對、低 4 位放行 → 一格吃 16 個 ID</code></pre>
+<p>收進來後 <code>rrMsg.Id</code> 仍是實際完整 ID,可再用 <code>switch</code> 細分。</p>
+<ul>
+<li><strong>限制(會考)</strong>:mask 只能收「對齊的 2 的次方」區塊。想要 <code>0x200~0x205</code> 會連 <code>0x206/0x207</code> 一起收 → 實務是 <strong>mask 硬體粗篩 + 軟體細篩</strong>。</li>
+<li>對應作品:[<code>can_signal_codec/can_mask.*</code>](../can_signal_codec) 有一支純 C 的 mask 計算器(輸入想收的 ID 範圍 → 算出比對 ID 與 mask),含單元測試。</li>
+</ul>
+<hr>
+<h2>七、中斷 vs 輪詢(對應 ISR / NVIC) <span class="stars s2">★★</span></h2>
+<h3>Q15. 收 CAN 訊息要用 polling 還是 interrupt? 怎麼取捨? <span class="stars s2">★★</span></h3>
+<p><strong>答</strong>:</p>
+<ul>
+<li><strong>Polling</strong>:寫法簡單、時序可預期,但 CPU 一直空轉問狀態,浪費效能、會阻塞其他工作。適合很單純的 demo。</li>
+<li><strong>Interrupt</strong>:有資料才打斷 CPU,效率高、不阻塞主流程。代價是要小心:<strong>ISR 要短</strong>、與主程式共享的變數要做臨界區保護、要記得清中斷 pending(否則一直重複觸發)。</li>
+<li><strong>我的實作觀點</strong>(呼應 RTOS-ready):ISR 只設旗標 / 把資料丟進 queue,真正的處理放回主迴圈或 task,ISR 不做耗時的事(例如不在 ISR 裡 printf)。</li>
+</ul>
+<h3>Q16. 進中斷後第一件事做什麼? <span class="stars s1">★</span></h3>
+<p><strong>答</strong>:讀中斷來源暫存器(Nuvoton 是 <strong>IIDR</strong>)判斷是哪個來源——是狀態/錯誤中斷(0x8000)還是某個 Message Object(編號+1)。處理完<strong>一定要清中斷 pending bit</strong>,否則會一直重入。</p>
+<h3>Q17. 為什麼要用「進中斷當下讀到的 IIDR 快照」,而不是中斷裡重複讀 IIDR? <span class="stars s1">★</span></h3>
+<p><strong>答</strong>:IIDR 是會即時變動的硬體暫存器,如果處理過程中又有別的 Object 觸發,重讀可能拿到不同值,造成清錯中斷或邏輯錯亂。用<strong>進 ISR 當下的快照變數</strong>比較安全。(這正是註解版 <code>CAN1_IRQHandler</code> 比 <code>CAN0_IRQHandler</code> 好的地方。)</p>
+<blockquote>補充:IIDR 全名 <strong>Interrupt Identifier Register</strong>,值是「目前優先權最高的待處理中斷來源」(0=無、1~32=第(值−1)號 Message Object、0x8000=狀態/錯誤),清掉後會自動指向下一個——不是固定信箱位址。</blockquote>
+<h3>Q17b. CAN 訊息「處理不及」要怎麼設計? ★★★(系統設計題)</h3>
+<p><strong>一句話版</strong>:ISR 立刻把硬體抽乾、丟進軟體緩衝(SPSC,免鎖),主迴圈非阻塞消化;先把每個 ID 分成<strong>狀態 vs 事件</strong>用不同緩衝策略,真的過載就<strong>有計畫地丟次要、並計數回報</strong>,絕不靜默壞掉。</p>
+<p><strong>完整版</strong>:</p>
+<ul>
+<li><strong>先分類(最關鍵)</strong>:</li>
+<li><strong>狀態(State)</strong>——車速、水溫:<strong>只要最新值</strong> → 用「覆蓋式單格」,新蓋舊反而對,<strong>永遠沒有 backlog</strong>,過慢也不掉重要資訊。</li>
+<li><strong>事件(Event)</strong>——按鈕、故障、命令:<strong>每筆都要</strong> → 用「環形佇列」保序,滿了才丟並 <strong>計 overrun</strong>。</li>
+<li><strong>ISR 當路由器</strong>:讀 IIDR → 依 Message Object 把這筆塞進「對應 actor 的 queue」→ 清 pending。一個 actor = 一個關注點 = 自己的 queue + 私有 state。</li>
+<li><strong>分優先權</strong>:安全訊息(煞車)與次要(儀表亮度)分不同 queue;上 RTOS 後不同 actor = 不同 task 優先權,排程器<strong>自動</strong>讓重要的先處理。</li>
+<li><strong>真的過載時的工具箱(依序)</strong>:① 硬體過濾/mask 收緊,少收沒用的 → ② 分優先權保住安全訊息 → ③ 加速消費(PDMA 解放 UART/SPI/ADC,留 CPU 給 CAN;拆短非阻塞)→ ④ overrun 計數 + 點 <strong>DTC</strong>(UDS <code>0x19</code> 可讀),讓系統知道、可回報。</li>
+<li><strong>原則</strong>:寧可<strong>有計畫地丟次要資料並讓系統知道</strong>,也不要靜默壞掉。</li>
+<li><strong>PDMA 注意</strong>:M480 的 CAN 用 interface 暫存器+Message Object 存取,<strong>一般不掛 PDMA</strong>;PDMA 是給 UART/SPI/ADC 那種高頻資料流用的,間接幫 CAN 省 CPU。</li>
+<li>對應作品:[<code>can_signal_codec/can_rx_buffer.*</code>](../can_signal_codec) 有覆蓋式單格 vs 環形佇列的可測試對照(28 項測試)。</li>
+</ul>
+<hr>
+<h2>八、硬體 / Bring-up(對應 JD 條 5、7) <span class="stars s2">★★</span></h2>
+<h3>Q18. MCU 的 CAN_TX/CAN_RX 腳位可以直接接到另一台 MCU 嗎? <span class="stars s2">★★</span></h3>
+<p><strong>答</strong>:<strong>不行</strong>。MCU 腳位是邏輯電平(TTL),要中間接一顆 <strong>CAN transceiver</strong>(如 TJA1050、SN65HVD230、MCP2551)把它轉成 bus 上的 <strong>差動訊號 CAN_H / CAN_L</strong>,才能上 bus。CAN 控制器(在 MCU 內)和 CAN 收發器(transceiver,外掛 IC)是兩個東西,面試常分開問。</p>
+<p><strong>完整訊號鏈(背起來)</strong>:</p>
+<pre><code>┌──── M480 晶片內 ────┐   ┌─ 外接 IC ─┐   ┌─ 實體 bus ─┐
+│ CPU → CAN Controller│   │   CAN      │   │            │
+│      (C_CAN 控制器) │   │ Transceiver│   │  雙絞線     │
+│ CAN_TX ────────────→│──→│ TXD    CANH│──→│  CAN_H ──   │
+│ CAN_RX ←────────────│←──│ RXD    CANL│←──│  CAN_L ──   │
+└─────────────────────┘   └────────────┘   └────────────┘
+      邏輯電平 0/3.3V        轉差動電壓      兩端各 120Ω</code></pre>
+<table>
+<thead><tr>
+<th>區塊</th>
+<th>在哪</th>
+<th>做什麼</th>
+<th>訊號形式</th>
+</tr></thead><tbody>
+<tr><td><strong>CAN Controller</strong></td><td>M480 晶片<strong>內建</strong></td><td>組/拆 frame、仲裁、CRC、ACK、TEC/REC、Bus-Off</td><td>邏輯電平 TX/RX</td></tr>
+<tr><td><strong>CAN Transceiver</strong></td><td><strong>外接獨立 IC</strong></td><td>邏輯電平 ↔ 差動電壓互轉、驅動、保護</td><td>差動 CAN_H/CAN_L</td></tr>
+<tr><td><strong>實體 bus</strong></td><td>車上線束</td><td>傳輸</td><td>雙絞線 + 兩端 120Ω</td></tr>
+</tbody></table>
+<p><strong>為什麼非要 transceiver</strong>:①邏輯電平(單端 0/3.3V)≠ bus 差動電壓(顯性 CANH≈3.5V/CANL≈1.5V,隱性都≈2.5V);②bus 長、節點多,需要驅動電流;③需 ESD/過壓/共模保護,MCU 腳位扛不住車上電氣環境。</p>
+<p><strong>常見型號</strong>:TJA1050/1051(NXP 5V)、<strong>SN65HVD230(TI 3.3V,接 M480 方便)</strong>、MCP2551/2562(Microchip)、CAN-FD 用 TJA1044/TCAN1042。</p>
+<p><strong>transceiver 不是「智慧周邊」</strong>:它<strong>沒有暫存器、沒有指令集、沒有數位介面</strong>,韌體不對它下命令。它是純類比的電平轉換器,通電後自動把 TX→bus、bus→RX。唯一的「設定」是 STBY/RS 待機腳(用 GPIO 或電阻拉電平選 normal/standby),不是用通訊指令。所有「智慧」都在 MCU 內的 controller。</p>
+<h3>Q19. 實機收不到資料,你會怎麼一步步排查? ★★★(情境題,展現除錯能力)</h3>
+<p><strong>答</strong>(照順序講,展現系統性):</p>
+<ol>
+<li><strong>接線</strong>:CAN_H 對 CAN_H、CAN_L 對 CAN_L,有沒有共地。</li>
+<li><strong>終端電阻</strong>:兩端各 120Ω 有沒有接,量一下 bus 應約 60Ω。</li>
+<li><strong>transceiver</strong>:供電、待機腳(STBY/RS)是否拉對。</li>
+<li><strong>baud rate / 取樣點</strong>:兩節點是否一致(最常見軟體錯誤)。</li>
+<li><strong>節點數</strong>:是不是只有一個節點沒人 ACK(會 Bus-Off)。</li>
+<li><strong>工具</strong>:用 <strong>示波器</strong>看 CAN_H/CAN_L 波形、<strong>邏輯分析儀</strong>或 <strong>PCAN/CANalyzer</strong> 抓 trace,看到底有沒有訊框、ID 對不對、有沒有 error frame。</li>
+<li><strong>過濾設定</strong>:收方 Message Object 的 ID/mask 是否真的涵蓋送方的 ID。</li>
+</ol>
+<blockquote>這題把 JD 條 7(debugger/示波器/邏輯分析儀/CAN 工具)全帶到了,務必練熟。</blockquote>
+<hr>
+<h2>九、應用層協定(加分項:UDS / XCP) <span class="stars s1">★</span></h2>
+<h3>Q20. UDS 是什麼? <span class="stars s2">★★</span></h3>
+<p><strong>答</strong>:<strong>UDS(Unified Diagnostic Services, ISO 14229)</strong> 是跑在 CAN 之上的<strong>車用診斷協定</strong>。用「service ID + 參數」的請求/回應模式,常見服務:</p>
+<ul>
+<li><code>0x10</code> DiagnosticSessionControl(切換診斷會話)</li>
+<li><code>0x22</code> ReadDataByIdentifier(讀某個資料,如車速、故障碼)</li>
+<li><code>0x2E</code> WriteDataByIdentifier(寫參數)</li>
+<li><code>0x14</code>/<code>0x19</code> 讀清除 DTC(故障碼)</li>
+<li><code>0x27</code> SecurityAccess(安全解鎖)</li>
+<li><code>0x31</code> RoutineControl、<code>0x34~0x37</code> 用於刷韌體(配合 bootloader)。</li>
+</ul>
+<blockquote>一筆 UDS 訊息常超過 8 byte,所以底下會用 <strong>ISO-TP(ISO 15765-2)</strong> 做分段傳輸。能講到 ISO-TP 是加分。</blockquote>
+<h3>Q21. XCP 是什麼? 和 UDS 差在哪? <span class="stars s1">★</span></h3>
+<p><strong>答</strong>:<strong>XCP</strong> 是<strong>量測與標定(calibration)</strong> 協定,開發階段用來「即時讀內部變數、線上調參數」,常配合 MATLAB/Simulink 模型開發。</p>
+<ul>
+<li><strong>差別</strong>:UDS 偏「<strong>診斷/維修/刷機</strong>」,XCP 偏「<strong>開發期量測與調校</strong>」。兩者都能跑在 CAN 上(XCP 也能跑 Ethernet 等)。</li>
+</ul>
+<h3>Q22. CAN 和 CAN-FD 差在哪? <span class="stars s2">★★</span></h3>
+<p><strong>答</strong>:</p>
+<ul>
+<li><strong>payload</strong>:CAN 最多 8 byte,<strong>CAN-FD 最多 64 byte</strong>。</li>
+<li><strong>速率</strong>:CAN-FD 的<strong>資料段可切換到更高速率</strong>(仲裁段仍維持相容速率),整體吞吐高很多。</li>
+<li><strong>用途</strong>:資料量變大(如刷機、感測器密集資料)時用 CAN-FD。</li>
+<li>加分:CAN-FD frame 用 <strong>BRS(Bit Rate Switch)</strong> bit 決定資料段要不要加速。</li>
+</ul>
+<hr>
+<h2>十、結合「你的作品」的回答(讓你有故事可講)</h2>
+<h3>Q23. 你做過什麼 CAN 相關的東西? <span class="stars s3">★★★</span></h3>
+<p><strong>講法範本</strong>(照你實際做的調整):</p>
+<blockquote>「我用 Nuvoton M480 跑通了 CAN Normal mode 的收發。我在同一塊板上讓 CAN0 當發送、CAN1 當接收,接兩顆 transceiver 和 120Ω 終端組成一條 bus。我設了三個 Message Object 各自過濾 STD/EXT 不同的 ID,驗證硬體過濾確實只收指定 ID。過程中我故意拔終端電阻重現 Bus-Off,觀察 EWARN/BOFF 中斷怎麼觸發,並驗證重新 init 的恢復流程。我也把 polling 和 interrupt 兩種收法都實作過,理解 ISR 要短、要清 pending、共享變數要保護。這些我整理成 GitHub 上的筆記和 log 分析報告。」</blockquote>
+<p>這段把 <strong>frame 結構、Message Object 過濾、Bus-Off、中斷、硬體 bring-up、工具與報告</strong> 一次帶到,正好覆蓋 JD 的核心與多個加分點。</p>
+<hr>
+<h2>快速複習:必背 10 句</h2>
+<ol>
+<li>CAN = 多主機、差動、廣播,用 ID 標示資料而非位址。</li>
+<li>兩端各 120Ω 終端電阻,吸收反射,漏接會 Bus-Off。</li>
+<li>STD = 11-bit、EXT = 29-bit;傳統 CAN payload 最多 8 byte,CAN-FD 64。</li>
+<li>仲裁:顯性蓋隱性,ID 數字小者優先,非破壞性。</li>
+<li>bit timing 要看取樣點(75~87.5%),全 bus 節點要一致。</li>
+<li>錯誤計數 TEC/REC → Active / Passive / Bus-Off。</li>
+<li>Bus-Off 恢復 = 重新進出 init,歸零計數。</li>
+<li>只有一個節點沒人 ACK 會 Bus-Off。</li>
+<li>Normal mode = 32 個 Message Object 硬體過濾;Basic mode 不過濾。</li>
+<li>UDS = 診斷、XCP = 量測標定,兩者都疊在 CAN 之上。</li>
+</ol>
+</body>
+</html>

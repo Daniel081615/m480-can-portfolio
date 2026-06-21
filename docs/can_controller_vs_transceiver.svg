@@ -1,0 +1,47 @@
+<svg viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" role="img">
+<title>CAN 訊號鏈：控制器 → 收發器 → 實體 bus</title>
+<desc>M480 晶片內建 CAN 控制器輸出邏輯電平 TX/RX，外接 CAN transceiver 轉成差動電壓 CAN_H/CAN_L，再上實體雙絞線 bus，bus 兩端各接 120 歐姆終端電阻。</desc>
+<rect x="0" y="0" width="680" height="340" fill="#ffffff"/>
+<text x="340" y="30" text-anchor="middle" font-size="18" font-weight="500" fill="#1a1a1a">CAN 訊號鏈：晶片內控制器 → 外接收發器 → 實體 bus</text>
+
+<!-- M480 chip -->
+<rect x="24" y="60" width="220" height="200" rx="12" fill="#E6F1FB" stroke="#85B7EB"/>
+<text x="134" y="86" text-anchor="middle" font-size="14" font-weight="500" fill="#0C447C">M480 晶片內</text>
+<rect x="44" y="100" width="180" height="56" rx="8" fill="#FFFFFF" stroke="#B5D4F4"/>
+<text x="134" y="124" text-anchor="middle" font-size="12.5" font-weight="500" fill="#0C447C">CAN Controller</text>
+<text x="134" y="143" text-anchor="middle" font-size="11.5" fill="#185FA5">C_CAN（協定層、有暫存器）</text>
+<text x="54" y="184" font-size="12" fill="#0C447C">CAN_TX ──────►</text>
+<text x="54" y="212" font-size="12" fill="#0C447C">CAN_RX ◄──────</text>
+<text x="134" y="244" text-anchor="middle" font-size="11" fill="#5F5E5A">邏輯電平 0 / 3.3V</text>
+
+<!-- Transceiver -->
+<rect x="284" y="60" width="180" height="200" rx="12" fill="#FAEEDA" stroke="#FAC775"/>
+<text x="374" y="86" text-anchor="middle" font-size="14" font-weight="500" fill="#854F0B">外接 IC</text>
+<rect x="304" y="100" width="140" height="56" rx="8" fill="#FFFFFF" stroke="#FAC775"/>
+<text x="374" y="124" text-anchor="middle" font-size="12.5" font-weight="500" fill="#854F0B">Transceiver</text>
+<text x="374" y="143" text-anchor="middle" font-size="11.5" fill="#BA7517">SN65HVD230（純類比）</text>
+<text x="300" y="184" font-size="11" fill="#854F0B">TXD</text>
+<text x="412" y="184" font-size="11" fill="#854F0B">CANH</text>
+<text x="300" y="212" font-size="11" fill="#854F0B">RXD</text>
+<text x="412" y="212" font-size="11" fill="#854F0B">CANL</text>
+<text x="374" y="244" text-anchor="middle" font-size="11" fill="#5F5E5A">轉差動電壓</text>
+
+<!-- arrows controller->transceiver -->
+<line x1="160" y1="180" x2="298" y2="180" stroke="#888780" stroke-width="1.5"/><polygon points="304,180 294,175 294,185" fill="#888780"/>
+<line x1="298" y1="208" x2="160" y2="208" stroke="#888780" stroke-width="1.5"/><polygon points="154,208 164,203 164,213" fill="#888780"/>
+
+<!-- bus -->
+<rect x="504" y="60" width="152" height="200" rx="12" fill="#E1F5EE" stroke="#9FE1CB"/>
+<text x="580" y="86" text-anchor="middle" font-size="14" font-weight="500" fill="#0F6E56">實體 bus</text>
+<line x1="464" y1="184" x2="540" y2="184" stroke="#1D9E75" stroke-width="2"/>
+<text x="600" y="180" text-anchor="middle" font-size="12" font-weight="500" fill="#0F6E56">CAN_H</text>
+<line x1="464" y1="212" x2="540" y2="212" stroke="#1D9E75" stroke-width="2"/>
+<text x="600" y="208" text-anchor="middle" font-size="12" font-weight="500" fill="#0F6E56">CAN_L</text>
+<!-- 120 ohm -->
+<line x1="540" y1="184" x2="540" y2="212" stroke="#D85A30" stroke-width="2"/>
+<text x="580" y="238" text-anchor="middle" font-size="11.5" font-weight="500" fill="#993C1D">兩端各 120Ω</text>
+<text x="580" y="253" text-anchor="middle" font-size="10.5" fill="#0F6E56">跨接 H↔L</text>
+
+<text x="340" y="300" text-anchor="middle" font-size="12.5" fill="#5F5E5A">你的 CAN 程式設定的是「控制器」；transceiver 無暫存器、不對話，通電自動工作</text>
+<text x="340" y="320" text-anchor="middle" font-size="11.5" fill="#888780">CAN0：PA.4=RXD / PA.5=TXD　│　CAN1：PE.6=RXD / PE.7=TXD　│　500 kbps Normal mode</text>
+</svg>

@@ -1,0 +1,11 @@
+# 編譯產物
+*.exe
+*.o
+*.obj
+*.out
+test_can_signal
+
+# 編輯器 / 系統
+.vscode/
+.DS_Store
+Thumbs.db
