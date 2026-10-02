@@ -9,3 +9,10 @@ test_can_signal
 .vscode/
 .DS_Store
 Thumbs.db
+
+# 影片(demo 錄影只留本機)
+# GitHub 單檔上限 100 MB,docs/20260726_144908.mp4 為 234 MB 無法推送
+*.mp4
+*.mov
+*.mkv
+*.avi
